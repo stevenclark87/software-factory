@@ -50,7 +50,7 @@ function fakeSandbox(worktreePath: string, handler: (c: Call) => Partial<ExecRes
       return { ...base, ...handler({ cmd, opts }) };
     },
   };
-  return { sb, calls, claude: () => calls.filter((c) => c.cmd[0] === 'claude') };
+  return { sb, calls, claude: () => calls.filter((c) => c.cmd[0] === 'sh' && (c.cmd[2] ?? '').includes('exec claude')).map((c) => ({ ...c, cmd: ['claude', ...c.cmd.slice(5)], promptFile: c.cmd[4]! })) };
 }
 
 describe('ClaudeCodeAdapter', () => {
@@ -91,6 +91,11 @@ describe('ClaudeCodeAdapter', () => {
       expect(settings.permissions.deny).toEqual(expect.arrayContaining(['Skill(grill-with-docs)', 'Skill(triage)']));
       // The agent must be able to read the mounted ticket and spec (absolute-path rule syntax: leading //).
       expect(settings.permissions.allow).toEqual([...web.tools.allow, 'Read(//mnt/factory-inputs/**)']);
+      // Mounted paths get Read and nothing else; the config mount gets no allow rule at all.
+      const mountRules = (settings.permissions.allow as string[]).filter((r) => r.includes('/mnt/'));
+      expect(mountRules).toEqual(['Read(//mnt/factory-inputs/**)']);
+      expect((settings.permissions.allow as string[]).filter((r) => r.includes('factory-config'))).toEqual([]);
+      expect((settings.permissions.allow as string[]).filter((r) => /^(Edit|Write|Bash|MultiEdit)\(.*factory-/.test(r))).toEqual([]);
       const inputsMount = p.mounts.find((m) => fs.existsSync(path.join(m.hostPath, 'ticket.md')))!;
       expect(fs.readFileSync(path.join(inputsMount.hostPath, 'ticket.md'), 'utf8')).toContain('Make it blue.');
       expect(fs.readFileSync(path.join(inputsMount.hostPath, 'spec.md'), 'utf8')).toContain('Everything is blue.');
@@ -158,9 +163,14 @@ describe('ClaudeCodeAdapter', () => {
       const { cmd, opts } = claude()[0]!;
       const val = (f: string) => cmd[cmd.indexOf(f) + 1];
       expect(cmd[1]).toBe('-p');
-      expect(cmd[2]).toMatch(/^Implement the ticket\./);
-      expect(cmd[2]).toContain('/mnt/factory-inputs/ticket.md');
-      expect(cmd[2]).toContain('/mnt/factory-inputs/spec.md');
+      // The prompt is not in argv at all: it is a host-written file read on stdin.
+      expect(cmd.join('\n')).not.toContain('Implement the ticket');
+      const [{ promptFile }] = claude() as unknown as [{ promptFile: string }];
+      expect(promptFile).toBe('/mnt/factory-inputs/prompt-implement-2.txt');
+      const text = fs.readFileSync(path.join(home, 'runs', 'wf-1', 'prepare', '1', 'inputs', 'prompt-implement-2.txt'), 'utf8');
+      expect(text).toMatch(/^Implement the ticket\./);
+      expect(text).toContain('/mnt/factory-inputs/ticket.md');
+      expect(text).toContain('/mnt/factory-inputs/spec.md');
       expect(val('--model')).toBe('claude-opus-5-5');
       expect(val('--max-turns')).toBe('30');
       expect(val('--max-budget-usd')).toBe('1.75');
@@ -188,7 +198,7 @@ describe('ClaudeCodeAdapter', () => {
 
     it('flags a step timeout (exit 124)', async () => {
       await adapter.prepare(input());
-      const { sb } = fakeSandbox(worktree, (c) => (c.cmd[0] === 'claude' ? { exitCode: 124, stdout: '' } : {}));
+      const { sb } = fakeSandbox(worktree, (c) => ((c.cmd[2] ?? '').includes('exec claude') ? { exitCode: 124, stdout: '' } : {}));
       const raw = await adapter.run(sb, step());
       expect(raw.timedOut).toBe(true);
       expect(adapter.parseEvents(raw)).toMatchObject({ resultSeen: false, isError: true });

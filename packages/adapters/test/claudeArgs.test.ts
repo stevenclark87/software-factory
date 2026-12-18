@@ -1,12 +1,14 @@
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { buildClaudeArgs, stepBudgetUsd } from '../src/claude/args.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { buildClaudeArgs, buildClaudeCommand, stepBudgetUsd } from '../src/claude/args.js';
 
 // Same single-quote scheme as the runner's exec layer (the adapters package cannot import the runner).
 const buildExecCommand = (cmd: string[]): string => cmd.map((w) => `'${w.replace(/'/g, `'\\''`)}'`).join(' ');
 
 const base = {
-  prompt: 'Implement the ticket.',
   model: 'claude-opus-5-5',
   maxTurns: 30,
   maxBudgetUsd: 1.75,
@@ -18,7 +20,7 @@ describe('buildClaudeArgs', () => {
   const a = buildClaudeArgs(base);
   it('is a print-mode stream-json run with the verbose flag', () => {
     expect(a[0]).toBe('-p');
-    expect(a[1]).toBe(base.prompt);
+    expect(a[1]).toBe('--output-format'); // -p carries no prompt word: the prompt arrives on stdin
     expect(after(a, '--output-format')).toBe('stream-json');
     expect(a).toContain('--verbose');
   });
@@ -49,15 +51,43 @@ describe('buildClaudeArgs', () => {
   ])('rejects invalid limit %j', (bad) => {
     expect(() => buildClaudeArgs({ ...base, ...bad })).toThrow();
   });
-  it('rejects a prompt that would parse as a flag', () => {
-    expect(() => buildClaudeArgs({ ...base, prompt: '--model x' })).toThrow(/prompt/);
-  });
   it('survives the exec quoting layer byte for byte (spaces, quotes, newlines, $ and backticks)', () => {
-    const nasty = "it's a \"test\"\n$(touch /tmp/pwned) `id` $HOME; echo hi";
-    const args = buildClaudeArgs({ ...base, prompt: nasty, appendSystemPrompt: "snap 'shot'\nline2 $X" });
+    const nasty = "snap 'shot'\n$(touch /tmp/pwned) `id` $HOME; \"quoted\"";
+    const args = buildClaudeArgs({ ...base, appendSystemPrompt: nasty });
     const cmd = buildExecCommand(['node', '-e', 'process.stdout.write(JSON.stringify(process.argv.slice(1)))', '--', ...args]);
-    const out = execFileSync('sh', ['-c', cmd], { encoding: 'utf8' });
-    expect(JSON.parse(out)).toEqual(args);
+    expect(JSON.parse(execFileSync('sh', ['-c', cmd], { encoding: 'utf8' }))).toEqual(args);
+  });
+});
+
+describe('buildClaudeCommand (prompt on stdin)', () => {
+  const args = buildClaudeArgs(base);
+  const cmd = buildClaudeCommand(args, '/mnt/factory-inputs/prompt-x.txt');
+
+  it('has a constant script: the prompt file and flags are positional, never interpolated', () => {
+    expect(cmd.slice(0, 2)).toEqual(['sh', '-c']);
+    expect(cmd[2]).toMatch(/exec claude "\$@" < "\$prompt"/);
+    expect(cmd[2]).not.toContain('factory-inputs');
+    expect(cmd.slice(3)).toEqual(['sh', '/mnt/factory-inputs/prompt-x.txt', ...args]);
+  });
+
+  it('feeds the prompt file to claude on stdin; a prompt starting with "-" or "/" is plain text, not an option', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-fakeclaude-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'claude'), '#!/bin/sh\nnode -e \'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.stringify({argv:process.argv.slice(1),stdin:d})))\' -- "$@"\n', { mode: 0o755 });
+      for (const prompt of ['--model evil\n-p again', '/tdd please', "it's $(id) `x`\nline2"]) {
+        const file = path.join(dir, 'prompt.txt');
+        fs.writeFileSync(file, prompt);
+        const out = JSON.parse(
+          execFileSync('sh', ['-c', buildExecCommand(buildClaudeCommand(args, file))], {
+            encoding: 'utf8', env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
+          }),
+        ) as { argv: string[]; stdin: string };
+        expect(out.stdin).toBe(prompt);
+        expect(out.argv).toEqual(args);
+      }
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
