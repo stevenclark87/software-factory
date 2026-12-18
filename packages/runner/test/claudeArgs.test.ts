@@ -53,7 +53,7 @@ describe('buildClaudeArgs', () => {
   it('survives the exec quoting layer byte for byte (spaces, quotes, newlines, $ and backticks)', () => {
     const nasty = "it's a \"test\"\n$(touch /tmp/pwned) `id` $HOME; echo hi";
     const args = buildClaudeArgs({ ...base, prompt: nasty, appendSystemPrompt: "snap 'shot'\nline2 $X" });
-    const cmd = buildExecCommand(['node', '-e', 'process.stdout.write(JSON.stringify(process.argv.slice(1)))', ...args]);
+    const cmd = buildExecCommand(['node', '-e', 'process.stdout.write(JSON.stringify(process.argv.slice(1)))', '--', ...args]);
     const out = execFileSync('sh', ['-c', cmd], { encoding: 'utf8' });
     expect(JSON.parse(out)).toEqual(args);
   });

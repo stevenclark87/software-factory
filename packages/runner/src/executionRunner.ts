@@ -1,8 +1,9 @@
 import type { Profile, RunKey, TicketJob } from '@factory/schema';
+import type { AgentStep, HarnessAdapter, RawResult } from './harnessAdapter.js';
 
 /**
  * Portable seam (CLAUDE.md): nothing here names Sandcastle or Docker. Slice 1 subset of the design doc's
- * ExecutionRunner. `runAgent` arrives with the ClaudeCodeAdapter (PR 5); the design doc's `keep` argument on
+ * ExecutionRunner. `runAgent` takes the adapter; the design doc's `keep` argument on
  * `closeSandbox` is fixed to 'branch' in slice 1.
  */
 
@@ -45,5 +46,6 @@ export interface ExecutionRunner {
   exec(handle: SandboxHandle, cmd: string[], opts?: ExecOptions): Promise<ExecResult>;
   /** Keeps the branch in the clone, removes the sandbox and its run-scoped resources. Idempotent. */
   closeSandbox(handle: SandboxHandle): Promise<void>;
-  // runAgent(handle, step, adapter): added in PR 5 with the ClaudeCodeAdapter.
+  /** Runs one agent step in the open sandbox through the adapter (which must have been prepared). */
+  runAgent(handle: SandboxHandle, step: AgentStep, adapter: HarnessAdapter): Promise<RawResult>;
 }
