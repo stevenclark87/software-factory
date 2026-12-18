@@ -8,7 +8,7 @@
   "scripts": {
     "build": "npm run build -w packages/schema -w packages/runner -w packages/cli --if-present",
     "test": "vitest run",
-    "typecheck": "npm run build -w packages/runner && npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run build -w packages/schema -w packages/runner && npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
     "@types/node": "20.19.43",
