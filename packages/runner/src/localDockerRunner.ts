@@ -13,6 +13,7 @@ import type {
   OpenSandboxOptions,
   SandboxHandle,
 } from './executionRunner.js';
+import type { AgentStep, HarnessAdapter, RawResult } from '@factory/adapters';
 import { toReadOnlyMounts } from './mounts.js';
 import { networkName, proxyName } from './names.js';
 import { buildSandboxEnv } from './sandboxEnv.js';
@@ -124,6 +125,13 @@ export class LocalDockerRunner implements ExecutionRunner {
     if (!res?.sandbox) throw new Error(`sandbox ${handle.id} is not open`);
     const r = await res.sandbox.exec(buildExecCommand(cmd, opts));
     return { exitCode: r.exitCode, stdout: r.stdout, stderr: r.stderr };
+  }
+
+  async runAgent(handle: SandboxHandle, step: AgentStep, adapter: HarnessAdapter): Promise<RawResult> {
+    return adapter.run(
+      { worktreePath: handle.worktreePath, exec: (cmd, opts) => this.exec(handle, cmd, opts) },
+      step,
+    );
   }
 
   async closeSandbox(handle: SandboxHandle): Promise<void> {

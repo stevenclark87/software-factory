@@ -1,6 +1,6 @@
 # @factory/runner
 
-Sandbox image and `ExecutionRunner` for the factory. `runAgent` follows with the ClaudeCodeAdapter (PR 5).
+Sandbox image, `ExecutionRunner` and the `HarnessAdapter` seam with `ClaudeCodeAdapter` for the factory.
 
 - `image/Dockerfile`: Node 20, git, CDK CLI 2.1111.0, Claude Code 2.1.311 (native installer, per-arch sha256), baked npm cache. Derived from the S1 spike rev 3.
 - `imageTag(...)`: `factory/<repo>-node20:<rev>-<lock12>-<docker12>`; hashes the committed lockfile and the Dockerfile.
@@ -20,3 +20,5 @@ Docker tests are opt-in (they need the token file, the clone, and make one Haiku
 `FACTORY_HOME=<Software_Factory_Test>/factory FACTORY_DOCKER_TESTS=1 npm test`. Runner tests: `localDockerRunner.docker.test.ts` covers DNS isolation, proxy reachability, read-only mounts, exec, branch kept and cleanup, one real model call, and a token scan (`test/tokenScan.ts`, counts only).
 
 Image Docker test is opt-in: `FACTORY_HOME=<Software_Factory_Test>/factory FACTORY_DOCKER_TESTS=1 npm test` (clone is `$FACTORY_HOME/repos/coach-stack`).
+
+The `HarnessAdapter` and `ClaudeCodeAdapter` live in `packages/adapters`; `runAgent(handle, step, adapter)` here only gives the adapter an exec function. The adapter Docker test is `test/claudeCodeAdapter.docker.test.ts` (opt-in, same env as above).

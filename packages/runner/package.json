@@ -7,7 +7,7 @@
   "types": "dist/index.d.ts",
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
   "files": ["dist", "image", "proxy"],
-  "dependencies": { "@ai-hero/sandcastle": "0.14.0", "@factory/schema": "0.0.0" },
+  "dependencies": { "@ai-hero/sandcastle": "0.14.0", "@factory/adapters": "0.0.0", "@factory/schema": "0.0.0" },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"

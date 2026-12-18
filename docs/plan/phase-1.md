@@ -105,6 +105,7 @@ fan-out.
 
    *Blocked by S1, S3 and 7a.*
 1b. **Hardening.** Makes slice 1 safe to run unattended. Must land before any S2-generated ticket runs.
+   - **Streamed transcript.** The wrapper writes the event stream to the transcript file as it arrives, so a timed-out step keeps its partial transcript (slice 1 stores the stream only when the step ends).
    - **Egress proxy (required).** An allowlisting forward proxy (`HTTPS_PROXY`; allowlist = model API
      only) with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`. The sandbox attaches only to an `--internal`
      Docker network (S1: Sandcastle can choose the network), and the proxy, dual-homed, is its only way out.
