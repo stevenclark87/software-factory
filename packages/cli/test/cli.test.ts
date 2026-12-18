@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -58,8 +58,31 @@ describe('guardRepoPath', () => {
 });
 
 describe('factoryHome', () => {
-  it('uses FACTORY_HOME when set, else the default', () => {
-    expect(factoryHome({ FACTORY_HOME: '/a/b' }, '/def')).toBe('/a/b');
-    expect(factoryHome({}, '/def')).toBe('/def');
+  let dir: string;
+  let file: string;
+  beforeAll(() => {
+    dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'factory-fh-')));
+    file = path.join(dir, 'afile');
+    writeFileSync(file, 'x');
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  it('refuses when FACTORY_HOME is unset', () => {
+    expect(() => factoryHome({})).toThrow(/^FACTORY_HOME is not set\. Set it to the factory state directory/);
+  });
+  it('refuses when FACTORY_HOME is empty', () => {
+    expect(() => factoryHome({ FACTORY_HOME: '' })).toThrow(/FACTORY_HOME is not set/);
+  });
+  it('refuses a nonexistent path and names it', () => {
+    const p = path.join(dir, 'nope');
+    expect(() => factoryHome({ FACTORY_HOME: p })).toThrow(`FACTORY_HOME ${p} does not exist or is not a directory.`);
+  });
+  it('refuses a file and names it', () => {
+    expect(() => factoryHome({ FACTORY_HOME: file })).toThrow(`FACTORY_HOME ${file} does not exist or is not a directory.`);
+  });
+  it('returns the realpath of a valid directory', () => {
+    const link = path.join(dir, 'link');
+    symlinkSync(dir, link);
+    expect(factoryHome({ FACTORY_HOME: link })).toBe(dir);
   });
 });

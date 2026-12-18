@@ -1,9 +1,21 @@
-import { realpathSync } from 'node:fs';
+import { realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-/** ROOT/factory, assuming this repo sits at ROOT/Project_Repositories/<name>; override with FACTORY_HOME. */
-export function factoryHome(env: NodeJS.ProcessEnv, defaultHome: string): string {
-  return env.FACTORY_HOME ? path.resolve(env.FACTORY_HOME) : defaultHome;
+/** FACTORY_HOME is required: the factory state directory (for example <Software_Factory_Test>/factory). */
+export function factoryHome(env: NodeJS.ProcessEnv): string {
+  const raw = env.FACTORY_HOME;
+  if (!raw) {
+    throw new Error(
+      'FACTORY_HOME is not set. Set it to the factory state directory (for example <Software_Factory_Test>/factory).',
+    );
+  }
+  try {
+    const real = realpathSync(path.resolve(raw));
+    if (statSync(real).isDirectory()) return real;
+  } catch {
+    // fall through
+  }
+  throw new Error(`FACTORY_HOME ${raw} does not exist or is not a directory.`);
 }
 
 /** Returns the realpath of `repo` if it is strictly inside `<home>/repos/`; throws otherwise. */

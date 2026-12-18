@@ -7,4 +7,4 @@ Sandbox image for the factory. PR 3 holds the image only; `ExecutionRunner` and 
 - `collectBuildContext({clone, ref})`: reads manifests at a commit via `git ls-tree`/`git show`, so working-tree edits never leak in.
 - `buildImage(...)`: builds if the tag is missing (or `rebuild`), always runs the in-image checks, returns `{tag, imageId, commitSha, buildSeconds, sizeBytes, checks}`.
 
-Docker test is opt-in: `FACTORY_DOCKER_TESTS=1 npm test`.
+Docker test is opt-in: `FACTORY_HOME=<Software_Factory_Test>/factory FACTORY_DOCKER_TESTS=1 npm test` (clone is `$FACTORY_HOME/repos/coach-stack`).
