@@ -1,0 +1,36 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "## Parent\n\n#195\n\n## What to build\n\nBad help content never reaches an environment. The seed validates the whole content directory and fails with a clear message naming the file and field. A check mode runs the same validation without writing anything, and CI runs it on every pull request, so invalid help content fails the build.\n\nRules added in this ticket (required fields are already checked from the tracer bullet):\n- unknown `categoryId`\n- duplicate slugs\n- unknown `source` or `status` values\n- a `generated` article whose slug belongs to a `manual` article (automation must never take over hand-written help)\n- `bodyMarkdown` over 100 KB of UTF-8\n- an article that references a category being removed\n\nThe validator is structured so later tickets add their rules (Role tag, Feature tag, Context key, image checks) in one place. A category with no articles is allowed.\n\n## Acceptance criteria\n\n- [ ] Each rule above has a fixture that triggers it, and the error names the offending file and field.\n- [ ] Errors are collected and reported together (not stop-at-first) and the seed exits non-zero.\n- [ ] A body of exactly 100 KB passes and one byte over fails, measured in UTF-8 bytes (a multi-byte character test is included).\n- [ ] A category with no articles passes validation.\n- [ ] Check mode validates without writing to DynamoDB (asserted against DynamoDB Local) and exits zero for valid content.\n- [ ] CI runs check mode on the real help content directory on every pull request, and an invalid file makes the CI job fail.\n- [ ] Validation tests go through the seed's entry point, not a separately exported validator.\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:58:41Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn37EQ",
+      "name": "profile:fullstack",
+      "description": "Ticket runs with the fullstack capability profile (API and web)",
+      "color": "5319E7"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn38aA",
+      "name": "size:m",
+      "description": "Ticket size: medium",
+      "color": "FBCA04"
+    }
+  ],
+  "milestone": null,
+  "number": 199,
+  "state": "OPEN",
+  "title": "Help center T3: Content validation and a CI check for help content",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/199"
+}

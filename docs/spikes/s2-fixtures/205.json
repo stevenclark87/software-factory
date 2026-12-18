@@ -1,0 +1,36 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "## Parent\n\n#195\n\n## What to build\n\nA maintainer can publish help content to the dev or prod stack with one documented command after deploying. Agents never hold AWS credentials, so this ticket builds and tests the AWS publish path locally and documents the manual step. Actually seeding a deployed stack is a human acceptance step after merge, not one of this ticket's checks.\n\n- **Seed options:**\n  - The seed accepts an AWS profile option that targets a deployed environment.\n  - Table and bucket names are resolved from the stack's outputs (dev or prod), instead of the local defaults and fake credentials.\n  - In profile mode, images go through a real S3 uploader to the assets bucket under the `help/` prefix.\n- **Without a profile:** the seed keeps its current DynamoDB Local behavior.\n- **Tests:** the profile code path (option parsing, resolving names from stack outputs, building the DynamoDB client and uploader) is tested against DynamoDB Local with a stub uploader and stubbed stack-output lookups. No real AWS calls.\n- **Docs:** the README's deployment section documents the manual step: run the seed with the AWS profile after the existing deploy script, for dev and for prod. It notes that seeding automatically on merge is a separate follow-up.\n\n## Acceptance criteria\n\n- [ ] With a profile option, the seed resolves the table and bucket names from the stack outputs and uses the real S3 uploader. This is tested with stubbed stack-output lookups, DynamoDB Local and a stub uploader, with no AWS credentials.\n- [ ] Without a profile, the seed behaves exactly as before (DynamoDB Local defaults).\n- [ ] An unknown stack, or missing outputs, fails with a clear error before any write.\n- [ ] Check mode works in profile mode and writes nothing.\n- [ ] The README documents the manual publish step for dev and prod after the deploy script.\n- [ ] No AWS infrastructure, IAM or auth changes.\n\n**Human acceptance step (after merge, not part of this ticket's checks):** a maintainer with dev credentials runs the documented command against the dev stack and confirms the Help center shows the seeded articles and images.\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:58:56Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn37EQ",
+      "name": "profile:fullstack",
+      "description": "Ticket runs with the fullstack capability profile (API and web)",
+      "color": "5319E7"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn38Cw",
+      "name": "size:s",
+      "description": "Ticket size: small",
+      "color": "C2E0C6"
+    }
+  ],
+  "milestone": null,
+  "number": 205,
+  "state": "OPEN",
+  "title": "Help center T9: Publish help content to dev and prod",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/205"
+}

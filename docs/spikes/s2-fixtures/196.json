@@ -1,0 +1,36 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "## Parent\n\n#195\n\n## What to build\n\nMake the backend's DynamoDB integration tests actually run in CI, so every later Help center ticket's backend tests protect the main branch. Today these tests (invites, teams, repositories) only run when the DynamoDB integration flag is set, and CI never sets it or provides a database.\n\nCI gets a DynamoDB Local service container and turns on the integration flag, so the existing integration suites run on every pull request and on pushes to main. This ticket also exports the team role list (COACH, ASSISTANT, PARENT, PLAYER) from the shared package's membership module. The list already exists there but isn't exported, and later tickets validate **Role tags** against it.\n\nThis is preparatory work. If turning the tests on exposes existing failures, fix them here (or, if a fix is large, skip that one test with a linked follow-up issue) so the feature tickets start from green.\n\n## Acceptance criteria\n\n- [ ] CI runs DynamoDB Local as a service and sets the DynamoDB integration test flag for the API test step.\n- [ ] The existing DynamoDB integration suites run, and pass, in CI on pull requests and pushes to main. The CI log shows them executed, not skipped.\n- [ ] Any pre-existing failure exposed by this is fixed, or skipped with a comment linking a new issue.\n- [ ] The team role list is exported from the shared package's membership module as a const list with its type. Existing callers are unchanged and the duplicated role list in the API membership model reuses it where that's trivial.\n- [ ] `npm run test` still passes locally without DynamoDB Local (integration suites stay skipped when the flag is unset).\n- [ ] No AWS infrastructure, IAM or auth changes.\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:58:34Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn37EQ",
+      "name": "profile:fullstack",
+      "description": "Ticket runs with the fullstack capability profile (API and web)",
+      "color": "5319E7"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn38Cw",
+      "name": "size:s",
+      "description": "Ticket size: small",
+      "color": "C2E0C6"
+    }
+  ],
+  "milestone": null,
+  "number": 196,
+  "state": "OPEN",
+  "title": "Help center T0: Run DynamoDB integration tests in CI",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/196"
+}
