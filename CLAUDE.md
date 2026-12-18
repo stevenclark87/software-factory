@@ -3,7 +3,7 @@
 An AI software factory: it turns a GitHub issue into a reviewed, merged pull request through a defined
 lifecycle. Humans shape, spec and accept; sandboxed agents build, check and review.
 
-**Status:** Phase 1 (sandboxed build loop). Nothing is implemented yet.
+**Status:** Phase 1 (sandboxed build loop). Spikes S1 to S3 are done. Slice 1 is in progress; `packages/schema` has landed.
 
 ## Read first
 

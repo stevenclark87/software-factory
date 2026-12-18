@@ -101,6 +101,25 @@ describe('config/profiles/web.json', () => {
   });
 });
 
+describe('web profile tools', () => {
+  const web = JSON.parse(readFileSync(new URL('../../../config/profiles/web.json', import.meta.url), 'utf8')) as Profile;
+  it('denies git write commands, push, curl and .env, in bare and argument forms', () => {
+    const want = ['Read(./.env)', 'Read(**/.env)', 'Bash(curl *)', 'Bash(git push *)'];
+    for (const g of ['commit', 'checkout', 'switch', 'reset', 'rebase']) want.push(`Bash(git ${g})`, `Bash(git ${g} *)`);
+    for (const rule of want) expect(web.tools.deny).toContain(rule);
+  });
+  it('allows no npm run wildcard and no deploy, cdk or ddb scripts', () => {
+    for (const rule of web.tools.allow) {
+      expect(rule).not.toMatch(/npm run \*/);
+      expect(rule).not.toMatch(/deploy|cdk|ddb/);
+    }
+  });
+  it('allows its check command and the web lint script by exact name', () => {
+    expect(web.tools.allow).toContain('Bash(npm run -w apps/web test)');
+    expect(web.tools.allow).toContain('Bash(npm run -w apps/web lint)');
+  });
+});
+
 describe('validateTicketJob', () => {
   it('accepts a valid job, with issue number or null', () => {
     expect(validateTicketJob(job()).ok).toBe(true);
