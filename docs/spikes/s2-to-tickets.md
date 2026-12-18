@@ -67,7 +67,7 @@ Every ticket carries `factory-pilot`, exactly one `profile:*` and exactly one `s
 
 ## Human time
 
-TODO(user): human time
+About 90 minutes in one session, covering `grill-with-docs`, `to-spec` and `to-tickets` (user estimate). It includes resolving #193's open questions and the corrections listed above.
 
 ## Recommendation: add an "Intake flow" to coach-stack
 
