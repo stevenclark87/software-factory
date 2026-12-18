@@ -1,0 +1,19 @@
+{
+  "id": "web",
+  "agent": { "harness": "claude-code", "model": "claude-opus-5-5" },
+  "image": "factory/coach-stack-node20",
+  "skills": ["implement", "tdd", "code-review", "react", "typescript", "vitest", "frontend-design"],
+  "env": { "COACH_STACK_MEMORY_RUN": "1" },
+  "tools": {
+    "allow": ["Read(./**)", "Edit(./**)", "Write(./**)"],
+    "deny": ["Read(./.env)", "Read(**/.env)", "Bash(curl *)", "Bash(git push *)"]
+  },
+  "network": { "egress": ["api.anthropic.com"] },
+  "checks": ["npm run -w apps/web test"],
+  "limits": {
+    "stepTimeoutMinutes": 10,
+    "maxTurnsPerStep": 30,
+    "ticketRunMaxTokens": 500000,
+    "ticketRunMaxCostUsd": 2
+  }
+}
