@@ -14,10 +14,10 @@ export const BASELINE_DENY = ['Read(./.env)', 'Read(**/.env)', 'Bash(curl *)'];
 
 const unique = (xs: string[]): string[] => [...new Set(xs)];
 
-export function buildClaudeSettings(profile: Profile, skillDenyRules: string[]): ClaudeSettings {
+export function buildClaudeSettings(profile: Profile, skillDenyRules: string[], extraAllow: string[] = []): ClaudeSettings {
   return {
     permissions: {
-      allow: unique(profile.tools.allow),
+      allow: unique([...profile.tools.allow, ...extraAllow]),
       deny: unique([...BASELINE_DENY, ...profile.tools.deny, ...skillDenyRules]),
       defaultMode: 'default',
       disableBypassPermissionsMode: 'disable',

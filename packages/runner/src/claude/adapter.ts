@@ -18,6 +18,8 @@ import { parseStreamJson } from './stream.js';
 
 export const CONFIG_MOUNT = '/mnt/factory-config';
 export const INPUTS_MOUNT = '/mnt/factory-inputs';
+/** Absolute-path rule syntax (leading `//`): the mounted ticket and spec are outside the worktree. */
+const INPUTS_READ_RULE = `Read(/${INPUTS_MOUNT}/**)`;
 export const SETTINGS_PATH = `${CONFIG_MOUNT}/settings.json`;
 const SESSION_START_CMD =
   'CLAUDE_PROJECT_DIR=$PWD exec env -u COACH_STACK_MEMORY_RUN node --no-warnings scripts/memory/session-start.mjs';
@@ -82,7 +84,7 @@ export class ClaudeCodeAdapter implements HarnessAdapter {
     fs.mkdirSync(inputsDir, { recursive: true });
     fs.writeFileSync(
       path.join(configDir, 'settings.json'),
-      JSON.stringify(buildClaudeSettings(input.profile, denies.value), null, 2) + '\n',
+      JSON.stringify(buildClaudeSettings(input.profile, denies.value, [INPUTS_READ_RULE]), null, 2) + '\n',
     );
     fs.writeFileSync(path.join(inputsDir, 'ticket.md'), `# ${input.ticket.title}\n\n${input.ticket.body}\n`);
     const specFile = path.join(inputsDir, 'spec.md');

@@ -90,7 +90,8 @@ describe('ClaudeCodeAdapter', () => {
       const settingsMount = p.mounts.find((m) => fs.existsSync(path.join(m.hostPath, 'settings.json')))!;
       const settings = JSON.parse(fs.readFileSync(path.join(settingsMount.hostPath, 'settings.json'), 'utf8'));
       expect(settings.permissions.deny).toEqual(expect.arrayContaining(['Skill(grill-with-docs)', 'Skill(triage)']));
-      expect(settings.permissions.allow).toEqual(web.tools.allow);
+      // The agent must be able to read the mounted ticket and spec (absolute-path rule syntax: leading //).
+      expect(settings.permissions.allow).toEqual([...web.tools.allow, 'Read(//mnt/factory-inputs/**)']);
       const inputsMount = p.mounts.find((m) => fs.existsSync(path.join(m.hostPath, 'ticket.md')))!;
       expect(fs.readFileSync(path.join(inputsMount.hostPath, 'ticket.md'), 'utf8')).toContain('Make it blue.');
       expect(fs.readFileSync(path.join(inputsMount.hostPath, 'spec.md'), 'utf8')).toContain('Everything is blue.');

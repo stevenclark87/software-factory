@@ -22,8 +22,10 @@ const denies = (p: Profile) => {
 describe('buildClaudeSettings', () => {
   const s = buildClaudeSettings(web, denies(web));
 
-  it('carries the profile allow list unchanged', () => {
+  it('carries the profile allow list, then any generated allow rules', () => {
     expect(s.permissions.allow).toEqual(web.tools.allow);
+    const extra = buildClaudeSettings(web, [], ['Read(//mnt/factory-inputs/**)', web.tools.allow[0]!]);
+    expect(extra.permissions.allow).toEqual([...web.tools.allow, 'Read(//mnt/factory-inputs/**)']);
   });
 
   it('carries the profile deny list plus a Skill deny for every committed skill outside the profile', () => {
