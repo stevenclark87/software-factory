@@ -1,0 +1,36 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "## Parent\n\n#195\n\n## What to build\n\nHelp articles can include screenshots and images that load from the CDN, without anyone handling URLs.\n\n- **Authoring:** authors put images in the help content directory's images folder and refer to them by filename in the article's markdown.\n- **Seed:**\n  - Uploads each referenced image through an uploader dependency passed into the seed, to the assets bucket key `help/{content-hash}-{filename}`. The content hash keeps CDN caching correct.\n  - Records the keys in the article's `imageKeys[]` (part of the content hash).\n  - Rejects a reference to a missing image file.\n  - Local runs and tests use a stub uploader. The real S3 uploader is used only when publishing to AWS (later ticket).\n- **Web:**\n  - The article page renders an image only when its reference resolves to an `imageKeys` entry, using the CloudFront URL built from the assets base URL.\n  - Any other image URL is dropped.\n- No image URLs are stored in DynamoDB.\n\n## Acceptance criteria\n\n- [ ] Seeding an article that references an image calls the uploader with a `help/{hash}-{filename}` key and stores that key in `imageKeys` (tested with a recording stub uploader).\n- [ ] Reseeding an unchanged image does not re-upload it or change the article. Changing the image produces a new key and a new version.\n- [ ] A reference to a missing image file fails validation, including in check mode, with an error naming the file.\n- [ ] The article page renders referenced images from the assets base URL plus the key, and drops images with any other URL (component test).\n- [ ] No full image URLs are stored in DynamoDB.\n- [ ] No AWS infrastructure or IAM changes (the assets bucket and its CloudFront distribution already exist).\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:58:54Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn37EQ",
+      "name": "profile:fullstack",
+      "description": "Ticket runs with the fullstack capability profile (API and web)",
+      "color": "5319E7"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn38aA",
+      "name": "size:m",
+      "description": "Ticket size: medium",
+      "color": "FBCA04"
+    }
+  ],
+  "milestone": null,
+  "number": 204,
+  "state": "OPEN",
+  "title": "Help center T8: Help images",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/204"
+}

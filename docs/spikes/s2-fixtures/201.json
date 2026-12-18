@@ -1,0 +1,36 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "## Parent\n\n#195\n\n## What to build\n\nReaders can move around help from an article without going back to the start, and broken links fail gracefully.\n\n- **Breadcrumbs:** Help center → category → article.\n- **Previous/next:** links to the neighboring published articles within the same category, in `order`. At either end of the category, the missing link is not shown.\n- **Not found:** a missing, draft or archived slug (a 404 from the API) shows a friendly not-found state with a link back to the Help center, not an error.\n- No table of contents in v1.\n\n## Acceptance criteria\n\n- [ ] The article page shows breadcrumbs linking to the Help center and to the article's category.\n- [ ] Previous/next link to the adjacent published articles in the same category by `order`. The first article has no previous link and the last has no next.\n- [ ] A 404 from the article endpoint shows the not-found state with a link back to `/help`.\n- [ ] Component tests cover breadcrumbs, previous/next at the middle and both ends, and the not-found state, with the API client mocked.\n- [ ] Any new UI pieces reuse existing UI components, use tokens only, and are reflected in the design system doc.\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:58:46Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn37pg",
+      "name": "profile:web",
+      "description": "Ticket runs with the web capability profile (frontend only)",
+      "color": "1D76DB"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn38Cw",
+      "name": "size:s",
+      "description": "Ticket size: small",
+      "color": "C2E0C6"
+    }
+  ],
+  "milestone": null,
+  "number": 201,
+  "state": "OPEN",
+  "title": "Help center T6: Article navigation (breadcrumbs, prev/next, not found)",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/201"
+}

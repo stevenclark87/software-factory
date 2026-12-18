@@ -1,0 +1,36 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "## Parent\n\n#195\n\n## What to build\n\nA parent on the schedule screen can open help about the schedule without leaving it. This is the reference implementation that other screens will copy.\n\n- **Context keys:** the help module in the shared package gains the **Context key** list (a const tuple plus its type), with one key per routed screen named after the screen (for example `schedule`, `roster`, `game-plan`, `team-settings`). Articles gain `contextKeys[]` (part of the content hash). The seed rejects unknown keys.\n- **API:** `GET /help/articles?context={contextKey}` returns only PUBLISHED articles whose `contextKeys` include that key. An unknown key returns an empty list.\n- **Web:**\n  - Routed screens can declare their Context key(s).\n  - A help button on the schedule screen opens a side panel listing the matching articles, with their summaries (and badges, if the tags ticket has landed), each linking to the full article.\n  - Nothing is filtered by role.\n  - The button is hidden when no published article matches.\n- **Content:** at least one real article about the schedule and RSVPs, tagged with the `schedule` Context key.\n\n## Acceptance criteria\n\n- [ ] The Context key list is exported from the shared package, and the seed rejects an unknown Context key with an error naming the file and field.\n- [ ] `GET /help/articles?context=schedule` returns only published articles tagged `schedule`, and an unknown key returns an empty list (backend tests through the fixture → seed → HTTP seam).\n- [ ] On the schedule screen, the help button appears when matching articles exist and opens a side panel listing them with links to their full articles.\n- [ ] The help button is hidden when no published article matches.\n- [ ] Contextual help is tested through the existing schedule screen test, with the API client mocked.\n- [ ] A real schedule/RSVP article exists in the content directory.\n- [ ] The help button and side panel reuse existing UI components, use tokens only, and are documented in the design system doc as the pattern for adding help to a screen.\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:58:51Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn37EQ",
+      "name": "profile:fullstack",
+      "description": "Ticket runs with the fullstack capability profile (API and web)",
+      "color": "5319E7"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn38aA",
+      "name": "size:m",
+      "description": "Ticket size: medium",
+      "color": "FBCA04"
+    }
+  ],
+  "milestone": null,
+  "number": 203,
+  "state": "OPEN",
+  "title": "Help center T7: Contextual help on the schedule screen",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/203"
+}

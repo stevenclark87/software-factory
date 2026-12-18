@@ -1,0 +1,30 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "Follow-up to #195 (Help center). Not part of that spec.\n\n## Problem\n\nAfter #195, publishing help content to dev or prod is a manual step: a maintainer runs the seed with an AWS profile after the deploy script. Help changes merged to main don't reach users until someone remembers to run it, and agents never hold AWS credentials, so they can't do it.\n\n## What to build\n\nAutomate seeding help content when it changes, for example after a merge to main or as part of deployment, so the deployed Help center matches main without a manual step.\n\n## Notes\n\n- CI has no AWS credentials or deploy job today. This needs a decision on how CI authenticates to AWS (for example GitHub OIDC with a narrowly scoped role), which is an infra and IAM change that #195 deliberately avoided.\n- The seed is already idempotent and has a check mode, so it's safe to run repeatedly.\n- Decide whether prod seeding is automatic or gated behind an approval.\n- See ADR 0014.\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:59:14Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAACV5FuFg",
+      "name": "enhancement",
+      "description": "New feature or request",
+      "color": "a2eeef"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    }
+  ],
+  "milestone": null,
+  "number": 207,
+  "state": "OPEN",
+  "title": "Automate seeding help content to dev and prod",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/207"
+}

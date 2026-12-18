@@ -1,0 +1,30 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "Follow-up to #195 (Help center). Not part of that spec.\n\n## Problem\n\nThe Help center (#195) supports `source: generated` **Help articles**: the field, the rule that a generated article can't take a manual article's slug, and the rule that generated files may be regenerated and overwritten. But nothing produces generated articles yet. Every v1 article is written by hand, so feature references drift from the features they describe.\n\n## What to build\n\nThe factory's feature-doc automation: when a feature changes, it produces or updates `source: generated` feature reference articles in the help content directory, in the same format as manual articles. They publish through the same seed path, with the same validation, as manual ones.\n\n## Notes\n\n- It must never touch `source: manual` files. The seed already rejects slug collisions with manual articles.\n- Generated articles should carry the right **Feature tag**, **Role tags** and **Context keys** so they appear in badges, chips and contextual help.\n- Open questions: what triggers generation (a merged PR, a release, on demand), where the feature-doc template lives, and how generated content is reviewed before it's published.\n- See ADR 0014 and the glossary.\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:59:13Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAACV5FuFg",
+      "name": "enhancement",
+      "description": "New feature or request",
+      "color": "a2eeef"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    }
+  ],
+  "milestone": null,
+  "number": 206,
+  "state": "OPEN",
+  "title": "Feature-doc automation for generated Help articles",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/206"
+}

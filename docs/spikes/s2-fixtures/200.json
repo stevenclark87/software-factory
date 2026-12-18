@@ -1,0 +1,36 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "## Parent\n\n#195\n\n## What to build\n\nFinding an article in the Help center is quick and never leads to a dead end.\n\n- A search box filters articles client-side across title and summary as the user types.\n- Categories with no published articles are hidden.\n- When a search (combined with any active chips, if present) matches nothing, the Help center shows a clear \"no results\" state with a way to clear the search.\n\n## Acceptance criteria\n\n- [ ] Typing in the search box filters articles by title and summary, case-insensitively, with no API call per keystroke.\n- [ ] Categories with no published articles are not shown.\n- [ ] Categories whose articles are all filtered out by the search are hidden while the search is active.\n- [ ] A search with no matches shows a \"no results\" state, and clearing the search restores the full list.\n- [ ] Component tests cover all of the above with the API client mocked.\n- [ ] Any new UI pieces reuse existing UI components, use tokens only, and are reflected in the design system doc.\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:58:43Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn37pg",
+      "name": "profile:web",
+      "description": "Ticket runs with the web capability profile (frontend only)",
+      "color": "1D76DB"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn38Cw",
+      "name": "size:s",
+      "description": "Ticket size: small",
+      "color": "C2E0C6"
+    }
+  ],
+  "milestone": null,
+  "number": 200,
+  "state": "OPEN",
+  "title": "Help center T5: Help center search and empty states",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/200"
+}

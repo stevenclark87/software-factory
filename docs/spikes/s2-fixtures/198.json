@@ -1,0 +1,36 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "## Parent\n\n#195\n\n## What to build\n\nGive **Help articles** a real lifecycle so the seed is safe to rerun and keeps history, ready for a future CMS.\n\n- **Versioning:** each article stores a `contentHash` over its content fields (title, summary, body, category, order, roles, feature, context keys, image keys; hash whichever of these exist). When the hash changes, the seed writes a new immutable `VERSION#` record (zero-padded counter) and increments `version` on the current record. A status-only change (for example DRAFT → PUBLISHED) updates the current record and writes no version.\n- **Publish time:** `publishedAt` is set the first time the seed sees an article as PUBLISHED, and is never reset. `updatedAt` and `updatedBy` are maintained.\n- **Idempotency:** a second seed run with no content changes writes nothing.\n- **Archiving:** an article in the table whose file was removed is set to ARCHIVED, with its versions kept and nothing deleted. Renaming a published slug therefore archives the old slug and creates the new one; old links return 404. There are no redirects. Categories whose entry was removed are dropped from listings the same way.\n\nUsers see the result in the app: archived articles disappear from the Help center and their links show not found.\n\n## Acceptance criteria\n\n- [ ] Changing an article's content and reseeding writes a new `VERSION#` record and keeps every earlier version.\n- [ ] Changing only `status` updates the current record and writes no version.\n- [ ] `publishedAt` is set on the first publish and unchanged by later content edits or reseeds.\n- [ ] A second seed run with no changes writes no records (asserted by counting writes or comparing table state).\n- [ ] Removing an article's file and reseeding sets it to ARCHIVED. `GET /help/articles` no longer lists it, `GET /help/articles/{slug}` returns 404, and its version records still exist.\n- [ ] Renaming a published article's slug archives the old slug and publishes the new one.\n- [ ] Removing a category entry removes it from `GET /help/categories`.\n- [ ] All of the above are tested through the \"content fixture → seed → HTTP\" seam against DynamoDB Local.\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:58:39Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn37EQ",
+      "name": "profile:fullstack",
+      "description": "Ticket runs with the fullstack capability profile (API and web)",
+      "color": "5319E7"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn38aA",
+      "name": "size:m",
+      "description": "Ticket size: medium",
+      "color": "FBCA04"
+    }
+  ],
+  "milestone": null,
+  "number": 198,
+  "state": "OPEN",
+  "title": "Help center T2: Article lifecycle (versions, idempotent seed, archiving)",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/198"
+}

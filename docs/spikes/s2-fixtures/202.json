@@ -1,0 +1,36 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "## Parent\n\n#195\n\n## What to build\n\nReaders can tell who an article is for and which **Optional feature** it covers, and can browse by either, while every published article stays visible to everyone. See ADR 0014: tags are labels, never filters.\n\n- **Fields:** articles gain `roles[]` (**Role tags**: any of COACH, ASSISTANT, PARENT, PLAYER, where empty means everyone) and an optional `feature` (**Feature tag**: one of the team Optional feature flag names, for example walk-up songs or game plan). Both are part of the content hash.\n- **Validation:** the seed rejects unknown roles and unknown feature names, validating against the shared team role list and a shared list of Optional features.\n- **Shared:** the help module in the shared package gains display names for each Optional feature, used by callouts and chips.\n- **API:** list and detail responses include `roles` and `feature`. There is no role or audience query parameter, and nothing is filtered by role or by team feature flags.\n- **Help center:** each article shows Role tag and Feature tag badges, and client-side filter chips narrow the list by role and by Optional feature.\n- **Article page:** standard callouts are rendered from the tags, with the wording kept in one place:\n  - Feature tag: \"**Optional feature.** If you don't see this, ask your team's coach to turn on *{Feature name}* in Team settings.\"\n  - Role tags: \"**For {roles}.**\"\n- Never use \"plan\" for Optional features (see the glossary).\n\n## Acceptance criteria\n\n- [ ] The seed accepts valid `roles` and `feature` values, and rejects unknown ones with an error naming the file and field.\n- [ ] Changing `roles` or `feature` counts as a content change (new version).\n- [ ] API responses include `roles` and `feature`. An article tagged for coaches only, or with a feature, is still returned to every signed-in user.\n- [ ] The Help center shows role and feature badges, and the chips filter the list client-side (component tests).\n- [ ] The article page shows the Optional feature callout with the feature's display name when `feature` is set, the role callout when `roles` is non-empty, and neither when both are empty.\n- [ ] Badges, chips and callouts reuse existing UI components where possible, use tokens only, and are documented in the design system doc in this PR.\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:58:48Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn37EQ",
+      "name": "profile:fullstack",
+      "description": "Ticket runs with the fullstack capability profile (API and web)",
+      "color": "5319E7"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn38aA",
+      "name": "size:m",
+      "description": "Ticket size: medium",
+      "color": "FBCA04"
+    }
+  ],
+  "milestone": null,
+  "number": 202,
+  "state": "OPEN",
+  "title": "Help center T4: Role tags and Feature tag (badges, filter chips, callouts)",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/202"
+}

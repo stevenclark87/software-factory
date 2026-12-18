@@ -1,0 +1,36 @@
+{
+  "author": {
+    "id": "MDQ6VXNlcjQwMzc0NzY1",
+    "is_bot": false,
+    "login": "stevenclark87",
+    "name": ""
+  },
+  "body": "## Parent\n\n#195\n\n## What to build\n\nThe tracer bullet for the Help center: a **Help article** written as markdown in the repo can be seeded into DynamoDB Local, served by the read API, and read in the app by any signed-in user.\n\nEnd to end:\n- **Content:** a help content directory with a categories YAML file and at least one real \"Getting started\" **Help article** (markdown plus frontmatter: slug, title, summary, categoryId, order, source, status).\n- **Shared:** a help module in the shared package, created here so later tickets extend it.\n- **Data:** HELP key builders in the centralized key module, following the existing style: category `HELP / CATEGORY#{categoryId}`, current article `HELP / ARTICLE#{slug}`, version `HELP#ARTICLE#{slug} / VERSION#{0001}`. The version builder is added now and used by the lifecycle ticket. Records live in the global table.\n- **Seed:** a seed script that reads the content directory, checks required fields, and writes categories and current article records to DynamoDB Local. Versioning, idempotency, archiving and full validation come in later tickets.\n- **API:** a help route group under `/help`, protected by the existing auth middleware only (like `/me`), with no team membership check:\n  - `GET /help/categories`: all categories ordered by `order`.\n  - `GET /help/articles`: PUBLISHED articles only, ordered by category order then article order. Summary fields only, no body.\n  - `GET /help/articles/{slug}`: one PUBLISHED article with its category. 404 for drafts and unknown slugs.\n- **Web:**\n  - Top-level `/help` (Help center) and `/help/:slug` (article page) routes, outside the team routes and rendered inside `Page`.\n  - A Help link in the main navigation for signed-in users.\n  - The Help center lists categories and their published articles.\n  - The article page renders the body as markdown with raw HTML disabled plus a sanitizer, and links to other sites open in a new tab with `noopener noreferrer`.\n\nSee ADR 0014 and the glossary for vocabulary and architecture.\n\n## Acceptance criteria\n\n- [ ] Key builders for HELP categories, current articles and article versions exist in the centralized key module, are covered in its existing test file, and are used for every help read and write.\n- [ ] Running the seed against DynamoDB Local writes the categories and articles from the content directory, and rejects a file missing a required field with an error naming the file and field.\n- [ ] `GET /help/categories` returns all categories in `order`.\n- [ ] `GET /help/articles` returns only PUBLISHED articles, ordered by category order then article order, without bodies.\n- [ ] `GET /help/articles/{slug}` returns a published article with its category, and returns 404 for a DRAFT and for an unknown slug.\n- [ ] Help routes return 401 without a session, and succeed for a signed-in user who belongs to no team.\n- [ ] Backend tests follow the \"content fixture → seed → HTTP\" seam: seed a fixture content directory into DynamoDB Local, then call the routes through a Hono app built from the route factory with auth mocked (prior art: the invite routes integration test).\n- [ ] `/help` lists categories with their published articles. `/help/:slug` renders the article's markdown.\n- [ ] `<script>` and `<iframe>` in an article body neither render nor execute (component test).\n- [ ] The main navigation shows a Help link to signed-in users.\n- [ ] Component tests for the Help center and article page mock the API client (prior art: the schedule games page test).\n- [ ] At least one real \"Getting started\" article is in the content directory.\n- [ ] Any new UI pieces reuse existing UI components, use tokens only, and are added to the design system doc.\n- [ ] No AWS infrastructure, IAM or auth changes (the existing catch-all authorized route already covers `/help/*`).\n",
+  "closedAt": null,
+  "createdAt": "2026-12-18T19:58:36Z",
+  "labels": [
+    {
+      "id": "LA_kwDORAsjf88AAAADCZFwig",
+      "name": "factory-pilot",
+      "description": "",
+      "color": "4a7390"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn37EQ",
+      "name": "profile:fullstack",
+      "description": "Ticket runs with the fullstack capability profile (API and web)",
+      "color": "5319E7"
+    },
+    {
+      "id": "LA_kwDORAsjf88AAAADEn38ww",
+      "name": "size:l",
+      "description": "Ticket size: large",
+      "color": "D93F0B"
+    }
+  ],
+  "milestone": null,
+  "number": 197,
+  "state": "OPEN",
+  "title": "Help center T1: Tracer bullet, a published Help article from markdown to the screen",
+  "url": "https://github.com/stevenclark87/coach-stack/issues/197"
+}
