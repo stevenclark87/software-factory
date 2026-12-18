@@ -13,7 +13,7 @@ import type {
   OpenSandboxOptions,
   SandboxHandle,
 } from './executionRunner.js';
-import type { AgentStep, HarnessAdapter, RawResult } from './harnessAdapter.js';
+import type { AgentStep, HarnessAdapter, RawResult } from '@factory/adapters';
 import { toReadOnlyMounts } from './mounts.js';
 import { networkName, proxyName } from './names.js';
 import { buildSandboxEnv } from './sandboxEnv.js';

@@ -1,7 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { buildClaudeArgs, stepBudgetUsd } from '../src/claude/args.js';
-import { buildExecCommand } from '../src/localDockerRunner.js';
+
+// Same single-quote scheme as the runner's exec layer (the adapters package cannot import the runner).
+const buildExecCommand = (cmd: string[]): string => cmd.map((w) => `'${w.replace(/'/g, `'\\''`)}'`).join(' ');
 
 const base = {
   prompt: 'Implement the ticket.',

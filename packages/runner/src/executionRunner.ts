@@ -1,5 +1,5 @@
 import type { Profile, RunKey, TicketJob } from '@factory/schema';
-import type { AgentStep, HarnessAdapter, RawResult } from './harnessAdapter.js';
+import type { AgentStep, HarnessAdapter, RawResult } from '@factory/adapters';
 
 /**
  * Portable seam (CLAUDE.md): nothing here names Sandcastle or Docker. Slice 1 subset of the design doc's

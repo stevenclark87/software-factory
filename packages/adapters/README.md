@@ -1,0 +1,9 @@
+# @factory/adapters
+
+`HarnessAdapter` and `ClaudeCodeAdapter` (slice 1). Depends on `@factory/schema` only; never imports the runner or Sandcastle (enforced by `test/imports.test.ts`).
+
+
+- `HarnessAdapter` (`src/harnessAdapter.ts`, portable): `prepare(input)` runs host-side BEFORE `openSandbox` and returns the read-only `mounts` (mounts are fixed at sandbox creation); `onSandboxOpen(sandbox)` takes the memory snapshot; `run(sandbox, step)`; `parseEvents(raw)` returns a `RunSummary` (slice 1b swaps in `FactoryEvent[]`). One adapter instance per sandbox. `ExecutionRunner.runAgent(handle, step, adapter)` just hands the adapter an exec function.
+- `ClaudeCodeAdapter` and its helpers (`src/claude/`) are the only Claude-specific code. `prepare` writes `$FACTORY_HOME/runs/<workflowId>/<stepId>/<attempt>/{config/settings.json,inputs/ticket.md,inputs/spec.md}` and mounts them read-only at `/mnt/factory-config` and `/mnt/factory-inputs`. Settings: profile allow/deny, baseline `.env`/`curl` denies, a `Skill(<name>)` deny for every committed skill not in the profile (`listCommittedSkills` reads git's tree at the base sha), a `Read(//mnt/factory-inputs/**)` allow, `defaultMode: default`, bypass disabled.
+- `run` refuses (`StepRefusedError`, code `slash-prompt`, `budget-below-floor`, `not-runnable`, `bad-prompt`, `not-prepared`) before any model call. Otherwise it runs `claude -p ... --output-format stream-json --verbose --model --max-turns --max-budget-usd --setting-sources project --settings --permission-mode default [--append-system-prompt <snapshot>]` under the step timeout. Step budget = remaining ticket budget minus the first-call floor, never below the floor, floored to cents.
+- The stream-json stdout is stored at `$FACTORY_HOME/runs/<step run key>/transcript.jsonl` (host, never in the worktree; the adapter refuses if the worktree contains it). `permission_denials` come back in `RunSummary.permissionDenials`.

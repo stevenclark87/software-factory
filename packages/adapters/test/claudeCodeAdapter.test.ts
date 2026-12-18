@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { validateProfile, type Profile, type RunKey, type TicketJob } from '@factory/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ClaudeCodeAdapter } from '../src/claude/adapter.js';
-import type { ExecOptions, ExecResult } from '../src/executionRunner.js';
-import { StepRefusedError, type PrepareInput, type SandboxExec } from '../src/harnessAdapter.js';
+import { StepRefusedError, type ExecOptions, type ExecResult, type PrepareInput, type SandboxExec } from '../src/harnessAdapter.js';
 
 const webPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../config/profiles/web.json');
 const parsed = validateProfile(JSON.parse(fs.readFileSync(webPath, 'utf8')));

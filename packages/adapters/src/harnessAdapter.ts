@@ -1,5 +1,23 @@
 import type { Profile, RunKey, TicketJob } from '@factory/schema';
-import type { ExecOptions, ExecResult, SandboxMount } from './executionRunner.js';
+
+/**
+ * Structural twins of `@factory/runner`'s `ExecOptions`, `ExecResult` and `SandboxMount`. Adapters must not import
+ * the runner (it may only depend on `@factory/schema`), so the shapes are declared here; TypeScript matches them
+ * structurally, so a runner's `exec` and mounts plug in unchanged.
+ */
+export interface ExecOptions {
+  env?: Record<string, string>;
+  timeoutMs?: number;
+}
+export interface ExecResult {
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+}
+export interface SandboxMount {
+  hostPath: string;
+  sandboxPath: string;
+}
 
 /**
  * Portable seam (CLAUDE.md): nothing here names Claude, Sandcastle or Docker. Slice 1 subset of the design doc's
