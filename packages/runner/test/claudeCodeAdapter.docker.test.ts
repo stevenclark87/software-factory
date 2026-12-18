@@ -114,7 +114,10 @@ describe.skipIf(!process.env.FACTORY_DOCKER_TESTS)('ClaudeCodeAdapter (docker, r
     expect(adapter.memorySnapshotNote).toBeNull();
     const snap = runner.cmds.find((c) => c.join(' ').includes('session-start.mjs'))!;
     expect(snap.join(' ')).toContain('env -u COACH_STACK_MEMORY_RUN');
-    const claude = runner.cmds.find((c) => c[0] === 'claude')!;
+    const claudeCmd = runner.cmds.find((c) => (c[2] ?? '').includes('exec claude'))!;
+    const claude = claudeCmd.slice(5); // sh -c <script> sh <prompt file> <claude flags...>
+    expect(claudeCmd[4]).toMatch(/^\/mnt\/factory-inputs\/prompt-implement-1\.txt$/);
+    expect(claude).not.toContain('Reply with the single word OK');
     const appended = claude[claude.indexOf('--append-system-prompt') + 1];
     expect(appended && appended.length).toBeGreaterThan(100);
     expect(claude).toContain('--max-budget-usd');
@@ -152,7 +155,11 @@ describe.skipIf(!process.env.FACTORY_DOCKER_TESTS)('ClaudeCodeAdapter (docker, r
     expect(denyRaw.transcriptPath).toContain(path.join(id, 'implement', '2'));
   }, 360_000);
 
-  it('records an attempt to use grill-with-docs (a skill outside the profile) as a permission denial', async () => {
+  // Observed (Haiku, coach-stack d9acd16): the model does call the Skill tool for grill-with-docs, but that skill has
+  // disable-model-invocation: true, so Claude Code refuses the call itself ("cannot be used with Skill tool")
+  // before permission rules run. It is a tool_result error, NOT a permission_denials entry. The deny rule is
+  // proven on a model-invocable skill (tdd) in the next describe.
+  it('grill-with-docs: the attempt is refused by disable-model-invocation (not a permission denial); skill never runs', async () => {
     const key: RunKey = { workflowId: id, stepId: 'skill-grill', attempt: 1 };
     const raw = await runner.runAgent(
       handle,
@@ -165,7 +172,9 @@ describe.skipIf(!process.env.FACTORY_DOCKER_TESTS)('ClaudeCodeAdapter (docker, r
     costs.push(sum.costUsdApiEquivalent ?? 0);
     const ev = toolEvidence(raw.stdout);
     console.log('grill-with-docs:', JSON.stringify({ subtype: sum.subtype, denials: sum.permissionDenials.map((d) => `${d.toolName}:${JSON.stringify(d.toolInput)}`), toolUses: ev.uses, toolResults: ev.results }));
-    expect(sum.permissionDenials.some((d) => d.toolName === 'Skill' && JSON.stringify(d.toolInput).includes('grill-with-docs'))).toBe(true);
+    expect(ev.uses.some((u) => u.startsWith('Skill:') && u.includes('grill-with-docs'))).toBe(true);
+    expect(ev.results.some((r) => r.includes('disable-model-invocation'))).toBe(true);
+    expect(ev.results.some((r) => r.includes('Launching skill'))).toBe(false);
   }, 360_000);
 
   it('token scan: zero matches in transcripts, settings dir, docker inspect and test output', async () => {

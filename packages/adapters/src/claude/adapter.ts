@@ -11,7 +11,7 @@ import {
   type RunSummary,
   type SandboxExec,
 } from '../harnessAdapter.js';
-import { buildClaudeArgs, stepBudgetUsd } from './args.js';
+import { buildClaudeArgs, buildClaudeCommand, stepBudgetUsd } from './args.js';
 import { unwrapSessionStart } from './sessionStart.js';
 import { buildClaudeSettings } from './settings.js';
 import { parseStreamJson } from './stream.js';
@@ -151,19 +151,25 @@ export class ClaudeCodeAdapter implements HarnessAdapter {
     await this.onSandboxOpen(sandbox);
 
     const { limits, agent } = p.profile;
+    // Ticket and spec text reaches the agent only through the mounted files, never the prompt; the prompt is the
+    // workflow's instruction plus a pointer to those files. It goes to claude on stdin from a host-written file
+    // in the read-only inputs mount, so no prompt text is ever a command-line word.
     const pointer =
       `\n\nThe ticket is at ${INPUTS_MOUNT}/ticket.md` +
       (p.hasSpec ? ` and its parent spec at ${INPUTS_MOUNT}/spec.md` : '') +
       '. Both are read-only; read them first.';
+    const promptName = `prompt-${step.runKey.stepId}-${step.runKey.attempt}.txt`;
+    fs.writeFileSync(path.join(p.hostDirs[1]!, promptName), step.prompt + pointer);
     const args = buildClaudeArgs({
-      prompt: step.prompt + pointer,
       model: agent.model,
       maxTurns: limits.maxTurnsPerStep!,
       maxBudgetUsd: stepBudgetUsd(step.remainingBudgetUsd, floor),
       settingsPath: SETTINGS_PATH,
       appendSystemPrompt: this.snapshot,
     });
-    const r = await sandbox.exec(['claude', ...args], { timeoutMs: limits.stepTimeoutMinutes! * 60_000 });
+    const r = await sandbox.exec(buildClaudeCommand(args, `${INPUTS_MOUNT}/${promptName}`), {
+      timeoutMs: limits.stepTimeoutMinutes! * 60_000,
+    });
 
     const transcriptPath = path.join(stepDir, 'transcript.jsonl');
     fs.mkdirSync(stepDir, { recursive: true });

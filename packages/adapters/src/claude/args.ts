@@ -1,7 +1,6 @@
 import { firstCallFloorUsd } from '@factory/schema';
 
 export interface ClaudeArgsInput {
-  prompt: string;
   model: string;
   maxTurns: number;
   maxBudgetUsd: number;
@@ -12,15 +11,14 @@ export interface ClaudeArgsInput {
 }
 
 /**
- * argv for `claude`, unquoted (the runner's exec quotes each word). The prompt is the word after `-p`, so a
- * prompt starting with `-` is refused rather than parsed as a flag.
+ * Flags for `claude`, unquoted (the runner's exec quotes each word). `-p` carries no prompt word: the prompt
+ * arrives on stdin (see `buildClaudeCommand`), so no prompt text can be read as an option.
  */
 export function buildClaudeArgs(i: ClaudeArgsInput): string[] {
   if (!Number.isInteger(i.maxTurns) || i.maxTurns <= 0) throw new Error(`maxTurns must be a positive integer: ${i.maxTurns}`);
   if (!Number.isFinite(i.maxBudgetUsd) || i.maxBudgetUsd <= 0) throw new Error(`maxBudgetUsd must be positive: ${i.maxBudgetUsd}`);
-  if (i.prompt.trimStart().startsWith('-')) throw new Error('prompt must not start with "-"');
   const args = [
-    '-p', i.prompt,
+    '-p',
     '--output-format', 'stream-json', '--verbose',
     '--model', i.model,
     '--max-turns', String(i.maxTurns),
@@ -34,10 +32,19 @@ export function buildClaudeArgs(i: ClaudeArgsInput): string[] {
 }
 
 /**
+ * The argv for the runner's `exec`: a constant `sh -c` script that redirects the prompt file to claude's stdin.
+ * The prompt file path and the flags are positional parameters, never spliced into the script text.
+ */
+export function buildClaudeCommand(args: string[], promptFile: string): string[] {
+  return ['sh', '-c', 'prompt=$1; shift; exec claude "$@" < "$prompt"', 'sh', promptFile, ...args];
+}
+
+/**
  * Per-step `--max-budget-usd` (design doc, cost guardrails): the remaining ticket-run budget minus about one
  * call, because the check runs after each API call. Never below one first call (S1 F10: a cap under the first
  * call ends the step before it replies), and rounded down to cents so it never exceeds the remainder.
  */
+// One floor for every model for now; it becomes per-model when a second model is used in a real profile.
 export function stepBudgetUsd(remainingUsd: number, floorUsd: number = firstCallFloorUsd): number {
   const cents = Math.floor((remainingUsd - floorUsd) * 100 + 1e-9) / 100;
   return Math.max(floorUsd, cents);
