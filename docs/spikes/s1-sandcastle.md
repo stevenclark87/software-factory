@@ -366,6 +366,29 @@ Probe 7, per-skill deny:
 
 Token scan: 0 matches (full, first 24, last 24 characters) across `factory/spike-s1/slice1/` and the worktree.
 
+### F12. Tool allow rules for the web profile (coach-stack 334533c)
+
+Question: does the web profile need explicit allow rules for Glob, Grep and Skill, and do its exact script rules work?
+Setup as F10 and F11: image `factory/coach-stack-node20:3-2a0ca7eeaa5e`, proxy, untrusted workspace, Haiku,
+`--max-turns 3`, `--setting-sources project --permission-mode default`, factory settings built from the `tools`
+block of `config/profiles/web.json` and mounted read-only. "Explicit" adds `Glob`, `Grep` and `Skill(tdd)` to the
+allow list. Script: `slice1-tool-allow-probe.mjs`. Raw output: `factory/spike-s1/slice1/tool-allow-probe/`
+(`summary.json` plus one `.jsonl` per case). Evidence is `permission_denials` and `tool_result` events.
+
+| Case | No explicit allow | Explicit allow |
+| --- | --- | --- |
+| Glob `*.md` | No denial. Glob is not offered in the session (tool search found no match); the model used `find` through Bash, which ran | No denial. "No such tool available: Glob"; the model fell back to `find` |
+| Grep a word in README.md | No denial. "No such tool available: Grep"; fell back to `grep` through Bash, which ran | Same |
+| Skill `tdd` | Ran ("Launching skill: tdd"), no denial | Same |
+| `npm run -w apps/web lint` (listed) | Ran, no denial (the script exited 1 on lint errors in coach-stack, not on permissions) | n/a |
+| `npm run -w apps/web build` (not listed, control) | Denied: "This command requires approval"; recorded in `permission_denials` | n/a |
+
+Findings:
+- Glob and Grep are absent in this headless sandbox, so an allow rule changes nothing. Skill needs no allow rule. None of the three is added to web.json.
+- Read-only shell commands such as `find` and `grep` run without an allow rule, so search still works.
+- An unlisted npm script is denied and shows up in `permission_denials`, so exact script rules work and the tracer can report them.
+- coach-stack has no typecheck script at this pin, so the profile allows only `test` and `lint` for `apps/web`. The root `lint` and `test` run every workspace and are left out.
+
 ## Unresolved
 
 - **Token refresh for the proxy.** The proxy holds a host-minted token (15-minute helper TTL). Runs longer than that need the worker to rewrite the proxy token file before it expires. Tested for 20 minutes with four host-spaced calls, one resumed (F9).

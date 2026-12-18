@@ -98,6 +98,8 @@ fan-out.
      - The wrapper captures the full event stream on the host, or to a writable mount outside the worktree, never inside it. Slice 1b uses that capture as the transcript store.
    - Decisions from the S1 slice 1 pre-work (F10):
      - Slice 1 includes the credential proxy (`MODE=oauth`), the subscription token in a 0600 host file, a dummy `CLAUDE_CODE_OAUTH_TOKEN` in the sandbox, and an `--internal` network that makes the proxy the only way out. Slice 1b keeps the egress allowlist and path restriction, plus the header and limit tests.
+     - The tracer reports `permission_denials` from Claude Code's final result event; any denial is a finding (F12).
+     - The profile's allow rules name exact scripts (for example `Bash(npm run -w apps/web test)`), never `npm run *`. Git write commands (`commit`, `checkout`, `switch`, `reset`, `rebase`, `push`) are denied because the worker owns commits.
      - Slice 1 passes `--max-turns` (`maxTurnsPerStep`) and `--max-budget-usd` on its single agent step, through the wrapper. Limits between steps stay in 1b.
      - The tracer runs Opus (`claude-opus-5-5`). Probe 3 passed on a retry with a $0.50 cap. The first attempt at $0.10 was exhausted on its first call, and a first Opus call cost $0.14 to $0.25, so a per-step budget must cover a first call. Haiku was the fallback if probe 3 had failed.
 
@@ -109,7 +111,7 @@ fan-out.
      The proxy also holds the subscription credential (a 0600 host file, outside the repo and the image) and adds
      it upstream as `Bearer`; the sandbox holds a dummy `CLAUDE_CODE_OAUTH_TOKEN` (ADR 0004). The sandbox-to-proxy
      hop is plain HTTP on the internal network; the proxy opens TLS upstream. No S2-generated ticket runs without the proxy. Slice 1 already runs the proxy and the internal network (F10); this slice adds the allowlist and path restriction.
-   - The event log: a JSONL writer and the first events (`run.started`, `check.result`, `run.completed`).
+   - The event log: a JSONL writer and the first events (`run.started`, `check.result`, `run.completed`). `run.started` records the resolved image digest, because the image tag is worked out at build time.
      `run.completed` carries tokens, `costUsdApiEquivalent` and the ticket's `size:*` label, or `unsized` when there is none.
    - Ticket-run transcripts are kept as run memory.
    - Per-attempt checkpoint: the worker commits the ticket branch at the end of every attempt in the
